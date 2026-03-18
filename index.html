@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>חקיקה — כתיבת הצעת חוק</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Heebo',sans-serif;background:#f0f2f5;color:#1a1a2e;min-height:100vh;direction:rtl}
+.container{max-width:860px;margin:0 auto;padding:16px}
+header{background:linear-gradient(135deg,#1e3a5f,#2d5a8e);color:#fff;padding:24px 0;text-align:center;margin-bottom:24px;border-radius:0 0 16px 16px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+header h1{font-size:1.8em;font-weight:700}
+header p{opacity:.85;margin-top:4px;font-size:.95em}
+.progress{display:flex;justify-content:center;gap:8px;margin:20px 0;flex-wrap:wrap}
+.progress .dot{width:36px;height:36px;border-radius:50%;background:#ddd;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.85em;cursor:pointer;transition:all .2s;border:3px solid transparent}
+.progress .dot.active{background:#1e3a5f;color:#fff;border-color:#2d5a8e;transform:scale(1.15)}
+.progress .dot.done{background:#4caf50;color:#fff}
+.card{background:#fff;border-radius:12px;padding:28px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.card h2{color:#1e3a5f;margin-bottom:16px;font-size:1.3em;border-bottom:3px solid #f0a030;padding-bottom:8px;display:inline-block}
+label{display:block;font-weight:500;margin-bottom:6px;margin-top:14px;color:#333}
+input[type=text],input[type=number],input[type=date],textarea,select{width:100%;padding:10px 14px;border:2px solid #ddd;border-radius:8px;font-family:inherit;font-size:1em;transition:border-color .2s;direction:rtl}
+input:focus,textarea:focus,select:focus{border-color:#1e3a5f;outline:none}
+textarea{min-height:120px;resize:vertical}
+.radio-group{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.radio-group label{display:flex;align-items:center;gap:8px;padding:12px 18px;border:2px solid #ddd;border-radius:10px;cursor:pointer;transition:all .2s;font-weight:400;margin:0}
+.radio-group label:hover{border-color:#2d5a8e;background:#f8faff}
+.radio-group input[type=radio]{accent-color:#1e3a5f;width:18px;height:18px}
+.radio-group input[type=radio]:checked+span{font-weight:600;color:#1e3a5f}
+.btn{padding:10px 22px;border:none;border-radius:8px;font-family:inherit;font-size:1em;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:#1e3a5f;color:#fff}.btn-primary:hover{background:#2d5a8e}
+.btn-success{background:#2e7d32;color:#fff;font-size:1.15em;padding:14px 32px}.btn-success:hover{background:#388e3c}
+.btn-outline{background:transparent;border:2px solid #1e3a5f;color:#1e3a5f}.btn-outline:hover{background:#f0f4ff}
+.btn-danger{background:#c62828;color:#fff}.btn-danger:hover{background:#d32f2f}
+.btn-sm{padding:6px 12px;font-size:.85em}
+.btn-icon{padding:6px 10px;font-size:1.1em;border-radius:6px}
+.nav-buttons{display:flex;justify-content:space-between;margin-top:20px;gap:12px}
+.step{display:none}.step.active{display:block}
+.proposer-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.proposer-row input{flex:1}
+.section-item{border:2px solid #e8edf2;border-radius:10px;padding:14px;margin-bottom:12px;background:#fafbfd;transition:border-color .2s;position:relative}
+.section-item:hover{border-color:#2d5a8e}
+.section-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.section-badge{padding:3px 10px;border-radius:12px;font-size:.8em;font-weight:600;color:#fff;white-space:nowrap}
+.section-badge.chapter{background:#6a1b9a}
+.section-badge.section{background:#1565c0}
+.section-badge.definition{background:#00838f}
+.section-badge.rama{background:#4e342e}
+.section-controls{display:flex;gap:4px;margin-right:auto}
+.section-fields{display:grid;gap:8px}
+.section-fields label{margin-top:0;font-size:.9em}
+.section-fields input,.section-fields textarea{font-size:.95em;padding:8px 10px}
+.section-fields textarea{min-height:60px}
+.indent-marker{display:inline-block;width:20px;border-right:3px solid #ccc;margin-left:8px}
+.add-section-bar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.preview-doc{background:#fff;border:1px solid #ccc;padding:40px 60px;direction:rtl;font-family:'David','Times New Roman',serif;font-size:13pt;max-height:600px;overflow-y:auto;line-height:1.8}
+.preview-doc h3{text-align:center;font-weight:bold;margin:16px 0}
+.preview-doc .section-row{display:flex;gap:12px;padding:4px 0;border-bottom:1px dashed #e0e0e0}
+.preview-doc .side-col{width:140px;min-width:140px;color:#888;font-size:.85em}
+.preview-doc .num-col{width:40px;min-width:40px}
+.preview-doc .content-col{flex:1}
+.preview-doc .explanations{margin-top:24px;border-top:2px solid #333;padding-top:16px}
+.preview-doc .proposers{margin-top:16px;font-weight:bold;padding-right:80px}
+.save-indicator{position:fixed;bottom:16px;left:16px;background:#333;color:#fff;padding:8px 16px;border-radius:20px;font-size:.85em;opacity:0;transition:opacity .3s;z-index:999}
+.save-indicator.show{opacity:1}
+.toolbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.warning{background:#fff3e0;border:1px solid #ff9800;border-radius:8px;padding:12px;margin:12px 0;color:#e65100}
+.warning li{margin:4px 0 4px 20px}
+.empty-state{text-align:center;padding:40px;color:#999}
+.empty-state .icon{font-size:3em;margin-bottom:12px}
+@media(max-width:600px){.container{padding:8px}.card{padding:16px}.preview-doc{padding:20px 16px;font-size:11pt}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🏛️ חקיקה</h1>
+<p>כתיבת הצעת חוק בפורמט הרשמי של יועמ"ש הכנסת</p>
+</header>
+
+<div class="container">
+
+<div class="progress" id="progressBar"></div>
+
+<div class="toolbar">
+<button class="btn btn-outline btn-sm" onclick="exportJSON()">📤 ייצוא JSON</button>
+<button class="btn btn-outline btn-sm" onclick="importJSON()">📥 ייבוא JSON</button>
+<button class="btn btn-danger btn-sm" onclick="clearAll()">🗑️ נקה הכל</button>
+<input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="handleImport(event)">
+<span id="lastSaved" style="margin-right:auto;font-size:.8em;color:#888"></span>
+</div>
+
+<!-- Step 1: Document Type -->
+<div class="step active" data-step="1">
+<div class="card">
+<h2>📋 סוג מסמך</h2>
+<div class="radio-group">
+<label><input type="radio" name="docType" value="bill" checked><span>הצעת חוק</span></label>
+<label><input type="radio" name="docType" value="memorandum"><span>תזכיר חוק</span></label>
+<label><input type="radio" name="docType" value="regulations"><span>טיוטת תקנות</span></label>
+<label><input type="radio" name="docType" value="order"><span>טיוטת צו</span></label>
+<label><input type="radio" name="docType" value="rules"><span>טיוטת כללים</span></label>
+</div>
+</div>
+</div>
+
+<!-- Step 2: Document Details -->
+<div class="step" data-step="2">
+<div class="card">
+<h2>📝 פרטי המסמך</h2>
+<label for="lawTitle">שם החוק / הנושא *</label>
+<input type="text" id="lawTitle" placeholder="למשל: חוק שוויון ההזדמנויות בעבודה (תיקון — איסור אפליה מחמת גיל)">
+<label for="knessetNum">כנסת מספר</label>
+<input type="number" id="knessetNum" value="26" min="1" max="99">
+<label for="docDate">תאריך</label>
+<input type="date" id="docDate">
+</div>
+</div>
+
+<!-- Step 3: Proposers -->
+<div class="step" data-step="3">
+<div class="card">
+<h2>👥 מגישים</h2>
+<p style="color:#666;margin-bottom:12px">שמות חברי הכנסת המגישים את ההצעה</p>
+<div id="proposersList"></div>
+<button class="btn btn-outline btn-sm" onclick="addProposer()">➕ הוסף מגיש</button>
+</div>
+</div>
+
+<!-- Step 4: Sections -->
+<div class="step" data-step="4">
+<div class="card">
+<h2>📜 סעיפי החוק</h2>
+<p style="color:#666;margin-bottom:12px">הוסיפו סעיפים, פרקים ורמות משנה. המספור מוצע אוטומטית.</p>
+<div id="sectionsList"></div>
+<div class="add-section-bar">
+<select id="newSectionType">
+<option value="chapter">פרק</option>
+<option value="section" selected>סעיף ראשי</option>
+<option value="definition">הגדרה</option>
+<option value="rama1">רמה 1 — (1)</option>
+<option value="rama2">רמה 2 — (א)</option>
+<option value="rama3">רמה 3</option>
+<option value="rama4">רמה 4</option>
+<option value="rama5">רמה 5</option>
+<option value="rama6">רמה 6</option>
+<option value="rama7">רמה 7</option>
+</select>
+<button class="btn btn-primary btn-sm" onclick="addSection()">➕ הוסף סעיף</button>
+</div>
+</div>
+</div>
+
+<!-- Step 5: Explanations -->
+<div class="step" data-step="5">
+<div class="card">
+<h2>💬 דברי הסבר</h2>
+<label for="explHeading">כותרת (אופציונלי)</label>
+<input type="text" id="explHeading" placeholder="דברי הסבר" value="דברי הסבר">
+<label for="explText">תוכן דברי ההסבר</label>
+<textarea id="explText" style="min-height:200px" placeholder="כתבו כאן את דברי ההסבר...&#10;&#10;הפרדה בין פסקאות באמצעות שורה ריקה."></textarea>
+</div>
+</div>
+
+<!-- Step 6: Preview & Download -->
+<div class="step" data-step="6">
+<div class="card">
+<h2>👁️ תצוגה מקדימה</h2>
+<div id="warnings"></div>
+<div class="preview-doc" id="previewArea"></div>
+<div style="text-align:center;margin-top:24px">
+<button class="btn btn-success" onclick="downloadDocx()">📥 הורד <span id="downloadLabel">הצעת חוק</span></button>
+</div>
+</div>
+</div>
+
+<div class="nav-buttons">
+<button class="btn btn-outline" id="prevBtn" onclick="prevStep()" style="visibility:hidden">→ הקודם</button>
+<button class="btn btn-primary" id="nextBtn" onclick="nextStep()">הבא ←</button>
+</div>
+
+</div>
+
+<div class="save-indicator" id="saveIndicator">💾 נשמר</div>
+
+<script>
+// ——— State ———
+const STORAGE_KEY = 'hakika-draft-v1';
+const DOC_TYPE_LABELS = {bill:'הצעת חוק',memorandum:'תזכיר חוק',regulations:'טיוטת תקנות',order:'טיוטת צו',rules:'טיוטת כללים'};
+const SECTION_LABELS = {chapter:'פרק',section:'סעיף ראשי',definition:'הגדרה',rama1:'רמה 1',rama2:'רמה 2',rama3:'רמה 3',rama4:'רמה 4',rama5:'רמה 5',rama6:'רמה 6',rama7:'רמה 7'};
+const HEBREW_LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת';
+
+let currentStep = 1;
+const TOTAL_STEPS = 6;
+let state = loadState();
+
+function defaultState() {
+  return {
+    docType: 'bill',
+    title: '',
+    knesset: 26,
+    date: new Date().toISOString().slice(0,10),
+    proposers: [''],
+    sections: [],
+    explHeading: 'דברי הסבר',
+    explText: '',
+    lastSaved: null
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { const s = JSON.parse(raw); return {...defaultState(), ...s}; }
+  } catch(e) {}
+  return defaultState();
+}
+
+function saveState() {
+  state.lastSaved = new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  showSaveIndicator();
+  updateLastSaved();
+}
+
+function showSaveIndicator() {
+  const el = document.getElementById('saveIndicator');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1500);
+}
+
+function updateLastSaved() {
+  const el = document.getElementById('lastSaved');
+  if (state.lastSaved) {
+    const d = new Date(state.lastSaved);
+    el.textContent = 'נשמר: ' + d.toLocaleTimeString('he-IL', {hour:'2-digit',minute:'2-digit'});
+  }
+}
+
+// ——— Navigation ———
+function showStep(n) {
+  currentStep = n;
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.querySelector(`.step[data-step="${n}"]`).classList.add('active');
+  document.getElementById('prevBtn').style.visibility = n === 1 ? 'hidden' : 'visible';
+  document.getElementById('nextBtn').textContent = n === TOTAL_STEPS ? '📥 הורד' : 'הבא ←';
+  renderProgress();
+  if (n === 6) renderPreview();
+}
+
+function nextStep() {
+  collectCurrentStep();
+  saveState();
+  if (currentStep === TOTAL_STEPS) { downloadDocx(); return; }
+  showStep(currentStep + 1);
+}
+
+function prevStep() {
+  collectCurrentStep();
+  saveState();
+  if (currentStep > 1) showStep(currentStep - 1);
+}
+
+function renderProgress() {
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === currentStep ? ' active' : '') + (i < currentStep ? ' done' : '');
+    dot.textContent = i;
+    dot.onclick = () => { collectCurrentStep(); saveState(); showStep(i); };
+    bar.appendChild(dot);
+  }
+}
+
+// ——— Collect data from current step ———
+function collectCurrentStep() {
+  switch(currentStep) {
+    case 1:
+      state.docType = document.querySelector('input[name=docType]:checked')?.value || 'bill';
+      break;
+    case 2:
+      state.title = document.getElementById('lawTitle').value;
+      state.knesset = parseInt(document.getElementById('knessetNum').value) || 26;
+      state.date = document.getElementById('docDate').value;
+      break;
+    case 3:
+      state.proposers = [...document.querySelectorAll('.proposer-input')].map(i => i.value).filter(v => v.trim());
+      if (!state.proposers.length) state.proposers = [''];
+      break;
+    case 4:
+      collectSections();
+      break;
+    case 5:
+      state.explHeading = document.getElementById('explHeading').value;
+      state.explText = document.getElementById('explText').value;
+      break;
+  }
+}
+
+// ——— Proposers ———
+function renderProposers() {
+  const list = document.getElementById('proposersList');
+  list.innerHTML = '';
+  state.proposers.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'proposer-row';
+    row.innerHTML = `<input type="text" class="proposer-input" value="${escHtml(p)}" placeholder="שם חבר/ת הכנסת" onchange="saveState()">
+      <button class="btn btn-icon btn-sm" onclick="removeProposer(${i})" title="הסר">✕</button>`;
+    list.appendChild(row);
+  });
+}
+
+function addProposer() {
+  collectCurrentStep();
+  state.proposers.push('');
+  renderProposers();
+  saveState();
+}
+
+function removeProposer(i) {
+  collectCurrentStep();
+  state.proposers.splice(i, 1);
+  if (!state.proposers.length) state.proposers = [''];
+  renderProposers();
+  saveState();
+}
+
+// ——— Sections ———
+function suggestNumber(type, index) {
+  // Count sections of the same type before this index
+  let count = 0;
+  for (let i = 0; i < index; i++) {
+    if (state.sections[i].type === type) count++;
+  }
+  count++;
+  if (type === 'chapter' || type === 'section') return count + '.';
+  if (type === 'rama1' || type === 'definition') return '(' + count + ')';
+  if (type === 'rama2') return '(' + (HEBREW_LETTERS[count-1] || count) + ')';
+  if (type.startsWith('rama')) return '(' + count + ')';
+  return count + '.';
+}
+
+function renderSections() {
+  const list = document.getElementById('sectionsList');
+  list.innerHTML = '';
+  if (!state.sections.length) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">📜</div><p>עדיין אין סעיפים. הוסיפו סעיף ראשון למטה.</p></div>';
+    return;
+  }
+  state.sections.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'section-item';
+    const indentLevel = s.type.startsWith('rama') ? parseInt(s.type.replace('rama','')) : 0;
+    const indentPx = indentLevel * 24;
+    
+    let badgeClass = 'rama';
+    if (s.type === 'chapter') badgeClass = 'chapter';
+    else if (s.type === 'section') badgeClass = 'section';
+    else if (s.type === 'definition') badgeClass = 'definition';
+    
+    let fieldsHtml = '';
+    if (s.type === 'chapter') {
+      fieldsHtml = `
+        <label>כותרת הפרק</label>
+        <input type="text" data-field="title" value="${escHtml(s.title||'')}" placeholder="כותרת הפרק" onchange="collectSections();saveState()">
+        <label>כותרת צד (אופציונלי)</label>
+        <input type="text" data-field="sideHeading" value="${escHtml(s.sideHeading||'')}" placeholder="כותרת צד" onchange="collectSections();saveState()">`;
+    } else if (s.type === 'definition') {
+      fieldsHtml = `
+        <label>מונח</label>
+        <input type="text" data-field="term" value="${escHtml(s.term||'')}" placeholder="המונח המוגדר" onchange="collectSections();saveState()">
+        <label>הגדרה</label>
+        <textarea data-field="text" placeholder="תוכן ההגדרה" onchange="collectSections();saveState()">${escHtml(s.text||'')}</textarea>`;
+    } else {
+      fieldsHtml = `
+        <label>תוכן הסעיף</label>
+        <textarea data-field="text" placeholder="תוכן הסעיף" onchange="collectSections();saveState()">${escHtml(s.text||'')}</textarea>
+        <label>כותרת צד (אופציונלי)</label>
+        <input type="text" data-field="sideHeading" value="${escHtml(s.sideHeading||'')}" placeholder="כותרת צד" onchange="collectSections();saveState()">`;
+    }
+    
+    div.style.marginRight = indentPx + 'px';
+    div.innerHTML = `
+      <div class="section-header">
+        <span class="section-badge ${badgeClass}">${SECTION_LABELS[s.type]}</span>
+        <input type="text" data-field="number" value="${escHtml(s.number||suggestNumber(s.type,i))}" style="width:70px;padding:4px 8px;text-align:center;font-weight:600" title="מספור" onchange="collectSections();saveState()">
+        <div class="section-controls">
+          <button class="btn btn-icon btn-sm btn-outline" onclick="moveSection(${i},-1)" title="הזז למעלה" ${i===0?'disabled':''}>▲</button>
+          <button class="btn btn-icon btn-sm btn-outline" onclick="moveSection(${i},1)" title="הזז למטה" ${i===state.sections.length-1?'disabled':''}>▼</button>
+          <button class="btn btn-icon btn-sm btn-danger" onclick="removeSection(${i})" title="מחק">✕</button>
+        </div>
+      </div>
+      <div class="section-fields">${fieldsHtml}</div>`;
+    list.appendChild(div);
+  });
+}
+
+function collectSections() {
+  const items = document.querySelectorAll('.section-item');
+  items.forEach((item, i) => {
+    if (!state.sections[i]) return;
+    const s = state.sections[i];
+    const numInput = item.querySelector('[data-field=number]');
+    if (numInput) s.number = numInput.value;
+    const titleInput = item.querySelector('[data-field=title]');
+    if (titleInput) s.title = titleInput.value;
+    const textInput = item.querySelector('[data-field=text]');
+    if (textInput) s.text = textInput.value;
+    const sideInput = item.querySelector('[data-field=sideHeading]');
+    if (sideInput) s.sideHeading = sideInput.value;
+    const termInput = item.querySelector('[data-field=term]');
+    if (termInput) s.term = termInput.value;
+  });
+}
+
+function addSection() {
+  collectSections();
+  const type = document.getElementById('newSectionType').value;
+  const newSection = { type, number: '', text: '', title: '', sideHeading: '', term: '' };
+  state.sections.push(newSection);
+  renderSections();
+  saveState();
+  // scroll to bottom
+  const list = document.getElementById('sectionsList');
+  list.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function removeSection(i) {
+  collectSections();
+  state.sections.splice(i, 1);
+  renderSections();
+  saveState();
+}
+
+function moveSection(i, dir) {
+  collectSections();
+  const j = i + dir;
+  if (j < 0 || j >= state.sections.length) return;
+  [state.sections[i], state.sections[j]] = [state.sections[j], state.sections[i]];
+  renderSections();
+  saveState();
+}
+
+// ——— Preview ———
+function renderPreview() {
+  collectCurrentStep();
+  const area = document.getElementById('previewArea');
+  const typeLabel = DOC_TYPE_LABELS[state.docType] || 'הצעת חוק';
+  document.getElementById('downloadLabel').textContent = typeLabel;
+  
+  let html = `<h3>${typeLabel}</h3><h3>${escHtml(state.title || '(ללא שם)')}</h3>`;
+  
+  if (state.sections.length) {
+    html += '<div style="margin-top:16px">';
+    state.sections.forEach(s => {
+      const indent = s.type.startsWith('rama') ? parseInt(s.type.replace('rama','')) * 20 : 0;
+      html += `<div class="section-row" style="padding-right:${indent}px">`;
+      html += `<div class="side-col">${escHtml(s.sideHeading||'')}</div>`;
+      html += `<div class="num-col">${escHtml(s.number||'')}</div>`;
+      if (s.type === 'chapter') {
+        html += `<div class="content-col"><strong>${escHtml(s.title||'')}</strong></div>`;
+      } else if (s.type === 'definition') {
+        html += `<div class="content-col"><strong>${escHtml(s.term||'')}</strong> — ${escHtml(s.text||'')}</div>`;
+      } else {
+        html += `<div class="content-col">${escHtml(s.text||'')}</div>`;
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+  
+  if (state.explText) {
+    html += '<div class="explanations">';
+    html += `<h3>${escHtml(state.explHeading || 'דברי הסבר')}</h3>`;
+    state.explText.split(/\n\s*\n/).forEach(p => {
+      html += `<p style="text-indent:24px;text-align:justify;margin:8px 0">${escHtml(p.trim())}</p>`;
+    });
+    html += '</div>';
+  }
+  
+  if (state.proposers.filter(p=>p.trim()).length) {
+    html += '<div class="proposers">';
+    state.proposers.filter(p=>p.trim()).forEach(p => {
+      html += `<div>${escHtml(p)}</div>`;
+    });
+    html += '</div>';
+  }
+  
+  area.innerHTML = html;
+  
+  // Warnings
+  const warnings = [];
+  if (!state.title?.trim()) warnings.push('חסר שם החוק');
+  if (!state.proposers.filter(p=>p.trim()).length) warnings.push('חסרים מגישים');
+  if (!state.sections.length) warnings.push('אין סעיפים');
+  
+  const warnEl = document.getElementById('warnings');
+  if (warnings.length) {
+    warnEl.innerHTML = `<div class="warning"><strong>⚠️ שימו לב:</strong><ul>${warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>`;
+  } else {
+    warnEl.innerHTML = '';
+  }
+}
+
+// ——— DOCX Generation ———
+async function downloadDocx() {
+  collectCurrentStep();
+  saveState();
+  
+  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, 
+          WidthType, AlignmentType, VerticalAlign, TableLayoutType, BorderStyle } = docx;
+  
+  const FONT_HEB = 'David';
+  const FONT_LAT = 'Arial';
+  const SZ_LAT = 20; // 10pt
+  const SZ_HEB = 26; // 13pt
+  
+  // Grid
+  const GRID = [1870, 624, 624, 624, 5896];
+  const GRID_TOTAL = 9638;
+  const SPAN3 = 7144; // cols 3+4+5
+  const SPAN2 = 6520; // cols 4+5
+  
+  const borderDef = { style: BorderStyle.DASH_SMALL_GAP, size: 4, space: 0, color: 'BFBFBF' };
+  const tableBorders = { top: borderDef, bottom: borderDef, left: borderDef, right: borderDef, insideHorizontal: borderDef, insideVertical: borderDef };
+  
+  function mkRun(text, bold=false) {
+    return new TextRun({ text, font: {name:FONT_LAT, complexScript:{name:FONT_HEB}}, size:SZ_LAT, sizeComplexScript:SZ_HEB, bold, rightToLeft:true });
+  }
+  
+  function mkPara(text, styleName, align) {
+    return new Paragraph({
+      children: text ? [mkRun(text)] : [],
+      style: styleName,
+      bidirectional: true,
+      alignment: align || AlignmentType.RIGHT
+    });
+  }
+  
+  function mkCell(width, span, para) {
+    return new TableCell({
+      width: { size: width, type: WidthType.DXA },
+      ...(span > 1 ? { columnSpan: span } : {}),
+      children: [para],
+      verticalAlign: VerticalAlign.CENTER,
+      margins: { top: 57, bottom: 57, left: 0, right: 0 }
+    });
+  }
+  
+  // Level definitions
+  const LEVELS = {
+    chapter:    { cells: 3 },
+    section:    { cells: 3 },
+    definition: { cells: 3 },
+    rama1:      { cells: 4 },
+    rama2:      { cells: 5 },
+    rama3:      { cells: 5 },
+    rama4:      { cells: 5 },
+    rama5:      { cells: 5 },
+    rama6:      { cells: 5 },
+    rama7:      { cells: 5 },
+  };
+  
+  function buildRow(s) {
+    const level = LEVELS[s.type] || LEVELS.section;
+    const sideCell = mkCell(1870, 1, mkPara(s.sideHeading||'', 'TableSideHeading'));
+    const cells = [sideCell];
+    
+    let contentText = '';
+    let contentStyle = 'TableBlock';
+    
+    if (s.type === 'chapter') {
+      contentText = s.title || '';
+    } else if (s.type === 'definition') {
+      contentText = s.term ? (s.term + ' \u2014 ' + (s.text||'')) : (s.text||'');
+      contentStyle = 'TableBlockOutdent';
+    } else {
+      contentText = s.text || s.title || '';
+    }
+    
+    if (level.cells === 3) {
+      const numText = s.type === 'chapter' ? '' : (s.number || '');
+      cells.push(mkCell(624, 1, mkPara(numText, 'TableBlock')));
+      cells.push(mkCell(SPAN3, 3, mkPara(contentText, contentStyle, AlignmentType.BOTH)));
+    } else if (level.cells === 4) {
+      cells.push(mkCell(624, 1, mkPara('', 'TableBlock')));
+      cells.push(mkCell(624, 1, mkPara(s.number||'', 'TableBlock')));
+      cells.push(mkCell(SPAN2, 2, mkPara(contentText, contentStyle, AlignmentType.BOTH)));
+    } else {
+      cells.push(mkCell(624, 1, mkPara('', 'TableBlock')));
+      cells.push(mkCell(624, 1, mkPara('', 'TableBlock')));
+      cells.push(mkCell(624, 1, mkPara(s.number||'', 'TableBlock')));
+      cells.push(mkCell(5896, 1, mkPara(contentText, contentStyle, AlignmentType.BOTH)));
+    }
+    
+    return new TableRow({ children: cells });
+  }
+  
+  // Build document
+  const docChildren = [];
+  const typeLabel = DOC_TYPE_LABELS[state.docType] || 'הצעת חוק';
+  
+  // Title
+  docChildren.push(new Paragraph({
+    children: [mkRun(typeLabel, true)],
+    style: 'HeadHatzaotHok', bidirectional: true, alignment: AlignmentType.CENTER
+  }));
+  docChildren.push(new Paragraph({
+    children: [mkRun(state.title || '', true)],
+    style: 'HeadHatzaotHok', bidirectional: true, alignment: AlignmentType.CENTER,
+    spacing: { after: 400 }
+  }));
+  
+  // Legislation table
+  if (state.sections.length) {
+    const rows = state.sections.map(buildRow);
+    const table = new Table({
+      columnWidths: [...GRID],
+      width: { size: GRID_TOTAL, type: WidthType.DXA },
+      borders: tableBorders,
+      visuallyRightToLeft: true,
+      layout: TableLayoutType.FIXED,
+      rows
+    });
+    docChildren.push(table);
+  }
+  
+  // Explanations
+  if (state.explText?.trim()) {
+    docChildren.push(new Paragraph({
+      children: [mkRun(state.explHeading || 'דברי הסבר', true)],
+      style: 'HeadDivreiHesber', bidirectional: true, alignment: AlignmentType.CENTER
+    }));
+    
+    const paragraphs = state.explText.split(/\n\s*\n/).filter(p => p.trim());
+    paragraphs.forEach((p, i) => {
+      docChildren.push(new Paragraph({
+        children: [mkRun(p.trim())],
+        style: i === 0 ? 'Hesber1st' : 'Hesber',
+        bidirectional: true
+      }));
+    });
+  }
+  
+  // Proposers
+  const validProposers = state.proposers.filter(p => p.trim());
+  if (validProposers.length) {
+    validProposers.forEach(name => {
+      docChildren.push(new Paragraph({
+        children: [mkRun(name, true)],
+        style: 'HesberWriters', bidirectional: true
+      }));
+    });
+  }
+  
+  // Base run style for styles
+  const baseRunStyle = { font: {name:FONT_LAT, complexScript:{name:FONT_HEB}}, size:SZ_LAT, sizeComplexScript:SZ_HEB };
+  
+  const doc = new Document({
+    styles: {
+      paragraphStyles: [
+        { id:'TableBlock', name:'TableBlock', run:baseRunStyle, paragraph:{bidirectional:true, alignment:AlignmentType.BOTH} },
+        { id:'TableBlockOutdent', name:'TableBlockOutdent', run:baseRunStyle, paragraph:{bidirectional:true, alignment:AlignmentType.BOTH, indent:{hanging:624}} },
+        { id:'TableSideHeading', name:'TableSideHeading', run:baseRunStyle, paragraph:{bidirectional:true, alignment:AlignmentType.RIGHT} },
+        { id:'HeadHatzaotHok', name:'HeadHatzaotHok', run:{...baseRunStyle,bold:true}, paragraph:{bidirectional:true, alignment:AlignmentType.CENTER, spacing:{before:240,after:240}} },
+        { id:'HeadDivreiHesber', name:'HeadDivreiHesber', run:{...baseRunStyle,bold:true}, paragraph:{bidirectional:true, alignment:AlignmentType.CENTER, spacing:{before:400,after:200}} },
+        { id:'Hesber', name:'Hesber', run:baseRunStyle, paragraph:{bidirectional:true, alignment:AlignmentType.BOTH, indent:{firstLine:340}} },
+        { id:'Hesber1st', name:'Hesber1st', run:baseRunStyle, paragraph:{bidirectional:true, alignment:AlignmentType.BOTH} },
+        { id:'HesberWriters', name:'HesberWriters', run:{...baseRunStyle,bold:true}, paragraph:{bidirectional:true, alignment:AlignmentType.RIGHT, indent:{left:1418}, spacing:{before:200}} },
+      ]
+    },
+    sections: [{
+      properties: {
+        bidi: true,
+        page: {
+          size: { width: 11906, height: 16838 },
+          margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 }
+        }
+      },
+      children: docChildren
+    }]
+  });
+  
+  const blob = await Packer.toBlob(doc);
+  const filename = (state.title || typeLabel).replace(/[^\u0590-\u05FF\w\s]/g, '').trim() || 'law';
+  saveAs(blob, filename + '.docx');
+}
+
+// ——— Import/Export ———
+function exportJSON() {
+  collectCurrentStep();
+  saveState();
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  saveAs(blob, 'hakika-draft-' + new Date().toISOString().slice(0,10) + '.json');
+}
+
+function importJSON() {
+  document.getElementById('jsonFileInput').click();
+}
+
+function handleImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      state = {...defaultState(), ...imported};
+      saveState();
+      initUI();
+      alert('✅ הנתונים יובאו בהצלחה');
+    } catch(err) {
+      alert('❌ שגיאה בקריאת הקובץ: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function clearAll() {
+  if (!confirm('למחוק את כל הנתונים? לא ניתן לשחזר.')) return;
+  state = defaultState();
+  saveState();
+  currentStep = 1;
+  initUI();
+}
+
+// ——— Utils ———
+function escHtml(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ——— Init ———
+function initUI() {
+  // Set form values from state
+  const radio = document.querySelector(`input[name=docType][value="${state.docType}"]`);
+  if (radio) radio.checked = true;
+  document.getElementById('lawTitle').value = state.title || '';
+  document.getElementById('knessetNum').value = state.knesset || 26;
+  document.getElementById('docDate').value = state.date || new Date().toISOString().slice(0,10);
+  document.getElementById('explHeading').value = state.explHeading || 'דברי הסבר';
+  document.getElementById('explText').value = state.explText || '';
+  
+  renderProposers();
+  renderSections();
+  renderProgress();
+  updateLastSaved();
+  showStep(currentStep);
+}
+
+// Auto-save on input changes
+document.addEventListener('input', function(e) {
+  if (e.target.closest('.step')) {
+    clearTimeout(window._saveTimer);
+    window._saveTimer = setTimeout(() => {
+      collectCurrentStep();
+      saveState();
+    }, 800);
+  }
+});
+
+initUI();
+</script>
+</body>
+</html>
